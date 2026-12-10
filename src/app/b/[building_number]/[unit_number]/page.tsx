@@ -50,11 +50,6 @@ export default function UnitDetailPage() {
     router.push(`/inquiry?building=${buildingNumber}&unit=${unitNumber}`);
   };
 
-  const allImages = [
-    ...(unit.photos || []),
-    ...(unit.floor_plan_url ? [unit.floor_plan_url] : []),
-  ];
-
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center px-4">
@@ -77,6 +72,11 @@ export default function UnitDetailPage() {
       </div>
     );
   }
+
+  const allImages = [
+    ...(unit.photos || []),
+    ...(unit.floor_plan_url ? [unit.floor_plan_url] : []),
+  ];
 
   const galleryImages = allImages.length > 0 ? allImages : (building.photo_url ? [building.photo_url] : []);
 
