@@ -69,11 +69,11 @@ No brokers, no duplicate listings. One building = one number = one verified page
 
 ## Demo buildings (seed)
 
-| Building | Area | Makani | Phone | Units |
-|---|---|---|---|---|
-| B12 | Khalifa City A | 12345 | +971 2 555 1012 | 3 available |
-| C-14 | Al Reem Island | 67890 | +971 2 555 1014 | 2 available, 1 occupied |
-| TOWER 3 | Al Raha Gardens | 11223 | +971 2 555 1015 | 0 available (waitlist demo) |
+| Building | Area | Makani | Phone | PM | Units |
+|---|---|---|---|---|---|
+| B12 | Khalifa City A | 12345 | +971 58 919 5089 | Max | 3 available |
+| C-14 | Al Reem Island | 67890 | +971 52 625 2152 | Wilma | 2 available, 1 occupied |
+| TOWER 3 | Al Raha Gardens | 11223 | +971 55 777 5798 | Rajah | 3 available, 1 occupied |
 
 ## Search behavior
 
