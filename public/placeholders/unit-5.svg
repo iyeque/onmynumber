@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#ecfdf5"/>
+  <rect x="0" y="0" width="800" height="14" fill="#0f7a4a"/>
+  <!-- building body -->
+  <rect x="220" y="220" width="360" height="260" fill="#0f7a4a" rx="8"/>
+  <!-- roof -->
+  <polygon points="200,220 400,140 600,220" fill="#0f7a4a"/>
+  <!-- windows -->
+  <g fill="#ffffff" opacity="0.95">
+    <rect x="260" y="260" width="70" height="80" rx="4"/>
+    <rect x="350" y="260" width="70" height="80" rx="4"/>
+    <rect x="440" y="260" width="70" height="80" rx="4"/>
+    <rect x="260" y="370" width="70" height="80" rx="4"/>
+    <rect x="350" y="370" width="70" height="80" rx="4"/>
+    <rect x="440" y="370" width="70" height="80" rx="4"/>
+  </g>
+  <!-- door -->
+  <rect x="375" y="410" width="50" height="70" rx="4" fill="#ffffff" opacity="0.95"/>
+  <!-- text -->
+  <text x="400" y="540" text-anchor="middle" font-family="system-ui, sans-serif" font-size="34" font-weight="700" fill="#052e16">Unit 506</text>
+  <text x="400" y="575" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" fill="#15803d">1 Bed · 72,000 AED/yr</text>
+</svg>
