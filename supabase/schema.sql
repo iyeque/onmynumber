@@ -1,12 +1,9 @@
 -- OnMyNumber Database Schema
 -- Run this in Supabase SQL Editor
 
--- Enable UUID extension
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-
 -- Buildings table
 CREATE TABLE IF NOT EXISTS buildings (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   building_number TEXT NOT NULL UNIQUE,
   building_name TEXT NOT NULL,
   makani_number TEXT NOT NULL,
@@ -30,7 +27,7 @@ CREATE TABLE IF NOT EXISTS buildings (
 
 -- Units table
 CREATE TABLE IF NOT EXISTS units (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   building_id UUID NOT NULL REFERENCES buildings(id) ON DELETE CASCADE,
   unit_number TEXT NOT NULL,
   type TEXT NOT NULL,
@@ -51,7 +48,7 @@ CREATE TABLE IF NOT EXISTS units (
 
 -- Leads table
 CREATE TABLE IF NOT EXISTS leads (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   building_id UUID NOT NULL REFERENCES buildings(id) ON DELETE CASCADE,
   unit_id UUID REFERENCES units(id) ON DELETE SET NULL,
   name TEXT NOT NULL,
@@ -69,7 +66,7 @@ CREATE TABLE IF NOT EXISTS leads (
 
 -- Admin OTPs table
 CREATE TABLE IF NOT EXISTS admin_otps (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   email TEXT NOT NULL,
   code TEXT NOT NULL,
   expires_at TIMESTAMPTZ NOT NULL,
@@ -78,7 +75,7 @@ CREATE TABLE IF NOT EXISTS admin_otps (
 
 -- Building claims (public "suggest this building" form)
 CREATE TABLE IF NOT EXISTS building_claims (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   building_number TEXT NOT NULL,
   name TEXT NOT NULL,
   phone TEXT NOT NULL,
@@ -106,6 +103,7 @@ ALTER TABLE buildings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE units ENABLE ROW LEVEL SECURITY;
 ALTER TABLE leads ENABLE ROW LEVEL SECURITY;
 ALTER TABLE admin_otps ENABLE ROW LEVEL SECURITY;
+ALTER TABLE building_claims ENABLE ROW LEVEL SECURITY;
 
 -- Public read access for buildings and units
 CREATE POLICY "Public can view buildings" ON buildings FOR SELECT USING (true);
