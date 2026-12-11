@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
-import { normalizeBuildingNumber } from '@/lib/utils';
+import { normalizeBuildingNumber, normalizePhone } from '@/lib/utils';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function GET(
@@ -7,9 +7,16 @@ export async function GET(
   { params }: { params: { building_number: string } }
 ) {
   const { building_number } = params;
-  const normalized = normalizeBuildingNumber(building_number);
+  const raw = building_number;
+  const normalized = normalizeBuildingNumber(raw);
 
   const supabase = createClient();
+
+  // Accept "TOWER 3", "TOWER3", "TOWER-3", etc. The stored value keeps a
+  // space, while URLs often drop it. Try the stored and normalised forms.
+  const variants = Array.from(new Set([raw, normalized]));
+  const spaced = normalized.replace(/^([A-Za-z]+)(\d+)$/, '$1 $2');
+  if (spaced !== normalized) variants.push(spaced);
 
   const { data: building, error } = await supabase
     .from('buildings')
@@ -19,28 +26,31 @@ export async function GET(
         *
       )
     `)
-    .eq('building_number', normalized)
+    .in('building_number', variants)
+    .limit(1)
     .maybeSingle();
 
-  // "TOWER 3" is stored with a space while the URL is normalised without it.
-  // Fall back to the exact stored value so both forms resolve.
-  if (!building && !error && building_number !== normalized) {
-    const fallback = await supabase
-      .from('buildings')
-      .select(`
-        *,
-        units (
-          *
-        )
-      `)
-      .eq('building_number', building_number)
-      .maybeSingle();
+  // Also allow a phone number in the URL (/b/971557775798).
+  if (!building && !error) {
+    const digits = raw.replace(/\D/g, '');
+    if (digits.length >= 9) {
+      const phoneMatch = await supabase
+        .from('buildings')
+        .select(`
+          *,
+          units (
+            *
+          )
+        `)
+        .eq('phone_number_normalized', normalizePhone(digits))
+        .maybeSingle();
 
-    if (fallback.data) {
-      return NextResponse.json({
-        building: fallback.data,
-        units: fallback.data.units || [],
-      });
+      if (phoneMatch.data) {
+        return NextResponse.json({
+          building: phoneMatch.data,
+          units: phoneMatch.data.units || [],
+        });
+      }
     }
   }
 

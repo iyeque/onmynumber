@@ -3,13 +3,14 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { Building2, MapPin, Phone, CheckCircle, Share2, ChevronLeft, ChevronRight, ChevronDown, Loader2, AlertCircle, Clock, Wifi, Car, Dumbbell, Waves, PawPrint, ParkingSquare, MapPin as MapPinIcon, ExternalLink, MessageSquare, Phone as PhoneIcon } from 'lucide-react';
+import { Building2, MapPin, Phone, CheckCircle, Share2, ChevronLeft, ChevronDown, Loader2, AlertCircle, Clock, Wifi, Car, Dumbbell, Waves, PawPrint, ParkingSquare, MapPin as MapPinIcon, ExternalLink, MessageSquare, Phone as PhoneIcon } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { ImageGallery } from '@/components/ui/ImageGallery';
+import { UnitCard } from '@/components/buildings/UnitCard';
 import { cn } from '@/lib/cn';
-import { formatRent, formatDate, timeAgo } from '@/lib/utils';
+import { timeAgo } from '@/lib/utils';
 
 const AMENITY_ICONS: Record<string, any> = {
   Pool: Waves,
@@ -195,51 +196,7 @@ export default function BuildingPage() {
           {availableUnits.length > 0 ? (
             <div className="space-y-3" role="list" aria-label="Available units">
               {availableUnits.map((unit) => (
-                <Link
-                  key={unit.id}
-                  href={`/b/${building.building_number}/${unit.unit_number}`}
-                  className="group flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-white border border-gray-200 hover:border-primary-300 hover:shadow-md transition-all"
-                  role="listitem"
-                >
-                  <div className="w-full sm:w-24 h-40 sm:h-24 rounded-xl bg-gray-100 overflow-hidden flex-shrink-0">
-                    {unit.photos?.[0] ? (
-                      <img src={unit.photos[0]} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
-                    ) : (
-                      <Building2 className="w-10 h-10 text-gray-400 mx-auto my-4" aria-hidden="true" />
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0 w-full grid grid-cols-2 gap-2 sm:grid-cols-4">
-                    <div>
-                      <p className="text-caption text-gray-500">Unit</p>
-                      <p className="font-semibold text-gray-900">{unit.unit_number}</p>
-                    </div>
-                    <div>
-                      <p className="text-caption text-gray-500">Type</p>
-                      <p className="font-medium text-gray-900">{unit.type}</p>
-                    </div>
-                    <div>
-                      <p className="text-caption text-gray-500">Rent</p>
-                      <p className="font-semibold text-primary-800">{formatRent(unit.rent_yearly).yearly}</p>
-                      <p className="text-caption text-gray-500">{formatRent(unit.rent_yearly).monthly}/mo</p>
-                    </div>
-                    <div>
-                      <p className="text-caption text-gray-500">Available</p>
-                      <p className="font-medium text-gray-900">{formatDate(unit.available_from)}</p>
-                    </div>
-                    <div className="sm:col-span-2">
-                      <p className="text-caption text-gray-500">Cheques / Size</p>
-                      <p className="font-medium text-gray-900">{unit.cheques} cheques · {unit.size_sqft} sqft</p>
-                    </div>
-                    <div className="sm:col-span-2">
-                      <p className="text-caption text-gray-500">Floor / Furnishing</p>
-                      <p className="font-medium text-gray-900">Floor {unit.floor} · {unit.furnishing}</p>
-                    </div>
-                  </div>
-                  <Button variant="outline" size="sm" className="sm:flex-shrink-0 self-start sm:self-auto">
-                    View Details
-                    <ChevronRight className="w-4 h-4 ml-1" aria-hidden="true" />
-                  </Button>
-                </Link>
+                <UnitCard key={unit.id} unit={unit} buildingNumber={building.building_number} />
               ))}
             </div>
           ) : (
