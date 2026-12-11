@@ -105,7 +105,7 @@ export default function BuildingPage() {
     );
   }
 
-  const allImages = building.photo_url ? [building.photo_url] : [];
+  const allImages = [building.photo_url, ...(building.photos || [])].filter(Boolean);
 
   return (
     <div className="min-h-screen bg-white">
@@ -139,6 +139,38 @@ export default function BuildingPage() {
                 <span className="text-body-sm font-medium text-gray-900">Verified Building</span>
               </div>
             )}
+            {allImages.length > 1 && (
+              <span className="absolute bottom-4 right-4 px-3 py-1.5 rounded-full bg-black/60 text-white text-caption font-medium">
+                {allImages.length} photos
+              </span>
+            )}
+          </div>
+        )}
+
+        {building.photos?.length > 0 && (
+          <div className="mb-6">
+            <h2 className="text-h3 font-semibold text-gray-900 mb-3 flex items-center gap-2">
+              <Building2 className="w-6 h-6 text-primary-800" aria-hidden="true" />
+              Amenities & Public Areas
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {building.photos.map((img: string, i: number) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => { setGalleryIndex(i + (building.photo_url ? 1 : 0)); setGalleryOpen(true); }}
+                  className="relative aspect-[4/3] overflow-hidden rounded-xl bg-gray-100 group focus:outline-none focus:ring-2 focus:ring-primary-800 focus:ring-offset-2"
+                  aria-label={`Open amenity photo ${i + 1}`}
+                >
+                  <img
+                    src={img}
+                    alt=""
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    loading="lazy"
+                  />
+                </button>
+              ))}
+            </div>
           </div>
         )}
 

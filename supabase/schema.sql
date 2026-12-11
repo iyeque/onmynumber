@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS buildings (
   lat DOUBLE PRECISION,
   lng DOUBLE PRECISION,
   photo_url TEXT,
+  photos TEXT[] DEFAULT '{}',
   amenities TEXT[] DEFAULT '{}',
   building_rules TEXT,
   pm_name TEXT NOT NULL,
