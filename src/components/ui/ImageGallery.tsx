@@ -1,153 +1,150 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { cn } from '@/lib/cn';
-import { ChevronLeft, ChevronRight, X, Maximize } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X, ZoomIn, ZoomOut } from 'lucide-react';
 
 interface ImageGalleryProps {
   images: string[];
   initialIndex?: number;
-  onClose?: () => void;
+  onClose: () => void;
 }
 
+const MIN_ZOOM = 1;
+const MAX_ZOOM = 3;
+
 export function ImageGallery({ images, initialIndex = 0, onClose }: ImageGalleryProps) {
-  const [currentIndex, setCurrentIndex] = useState(initialIndex);
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const total = images.length;
+  const [currentIndex, setCurrentIndex] = useState(() =>
+    Math.min(Math.max(initialIndex, 0), Math.max(total - 1, 0))
+  );
+  const [zoom, setZoom] = useState(1);
 
   const goToPrevious = useCallback(() => {
-    setCurrentIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
-  }, [images.length]);
+    setZoom(1);
+    setCurrentIndex((prev) => (prev === 0 ? total - 1 : prev - 1));
+  }, [total]);
 
   const goToNext = useCallback(() => {
-    setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
-  }, [images.length]);
+    setZoom(1);
+    setCurrentIndex((prev) => (prev === total - 1 ? 0 : prev + 1));
+  }, [total]);
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') goToPrevious();
-      if (e.key === 'ArrowRight') goToNext();
-      if (e.key === 'Escape') {
-        if (isFullscreen) setIsFullscreen(false);
-        else if (onClose) onClose();
-      }
-    },
-    [goToPrevious, goToNext, isFullscreen, onClose]
-  );
+  const zoomIn = useCallback(() => setZoom((z) => Math.min(MAX_ZOOM, +(z + 0.5).toFixed(2))), []);
+  const zoomOut = useCallback(() => setZoom((z) => Math.max(MIN_ZOOM, +(z - 0.5).toFixed(2))), []);
 
-  if (images.length === 0) return null;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowLeft') goToPrevious();
+      else if (e.key === 'ArrowRight') goToNext();
+      else if (e.key === '+' || e.key === '=') zoomIn();
+      else if (e.key === '-') zoomOut();
+    };
+    window.addEventListener('keydown', onKey);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [onClose, goToPrevious, goToNext, zoomIn, zoomOut]);
+
+  if (total === 0) return null;
 
   return (
     <div
-      className={cn('relative w-full', isFullscreen ? 'fixed inset-0 z-50 bg-black' : '')}
-      onKeyDown={handleKeyDown}
-      tabIndex={0}
+      className="fixed inset-0 z-[60] flex flex-col bg-black/95 backdrop-blur-sm"
       role="dialog"
+      aria-modal="true"
       aria-label="Image gallery"
-      aria-modal={isFullscreen}
     >
-      <div
-        className={cn(
-          'relative overflow-hidden rounded-2xl bg-gray-100 cursor-zoom-in',
-          isFullscreen ? 'h-screen w-screen rounded-none cursor-default' : 'aspect-[4/3] max-h-[60vh]'
-        )}
-        onClick={() => !isFullscreen && setIsFullscreen(true)}
-      >
-        <img
-          src={images[currentIndex]}
-          alt={`Image ${currentIndex + 1} of ${images.length}`}
-          className="w-full h-full object-cover"
-          loading={currentIndex === 0 ? 'eager' : 'lazy'}
-        />
+      <div className="flex items-center justify-between gap-3 px-4 py-3 text-white">
+        <span className="text-body-sm font-medium text-white/80">
+          {currentIndex + 1} / {total}
+        </span>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={zoomOut}
+            disabled={zoom <= MIN_ZOOM}
+            className="p-2 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus:outline-none focus:ring-2 focus:ring-white"
+            aria-label="Zoom out"
+          >
+            <ZoomOut className="w-5 h-5" aria-hidden="true" />
+          </button>
+          <button
+            onClick={zoomIn}
+            disabled={zoom >= MAX_ZOOM}
+            className="p-2 rounded-full bg-white/10 hover:bg-white/20 disabled:opacity-40 disabled:cursor-not-allowed transition-colors focus:outline-none focus:ring-2 focus:ring-white"
+            aria-label="Zoom in"
+          >
+            <ZoomIn className="w-5 h-5" aria-hidden="true" />
+          </button>
+          <button
+            onClick={onClose}
+            className="p-2 rounded-full bg-white/10 hover:bg-white/20 transition-colors focus:outline-none focus:ring-2 focus:ring-white"
+            aria-label="Close gallery"
+          >
+            <X className="w-5 h-5" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
 
-        {images.length > 1 && (
+      <div className="relative flex-1 min-h-0">
+        {/* m-auto (not justify/items-center) keeps the image reachable when it
+            overflows at higher zoom levels. */}
+        <div className="absolute inset-0 flex overflow-auto p-4">
+          <img
+            src={images[currentIndex]}
+            alt={`Image ${currentIndex + 1} of ${total}`}
+            onClick={() => setZoom((z) => (z === 1 ? 2 : 1))}
+            draggable={false}
+            className={cn(
+              'm-auto select-none rounded-lg object-contain shadow-2xl',
+              zoom === 1 ? 'max-h-full max-w-full cursor-zoom-in' : 'max-h-none max-w-none cursor-zoom-out'
+            )}
+            style={zoom !== 1 ? { width: `${zoom * 100}%`, height: 'auto' } : undefined}
+          />
+        </div>
+
+        {total > 1 && (
           <>
             <button
-              onClick={(e) => { e.stopPropagation(); goToPrevious(); }}
-              className={cn(
-                'absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 text-gray-900 shadow-lg',
-                'hover:bg-white transition-colors',
-                'focus:outline-none focus:ring-2 focus:ring-primary-800',
-                isFullscreen && 'left-6'
-              )}
+              onClick={goToPrevious}
+              className="absolute left-4 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/90 text-gray-900 shadow-lg hover:bg-white transition-colors focus:outline-none focus:ring-2 focus:ring-white"
               aria-label="Previous image"
             >
               <ChevronLeft className="w-6 h-6" aria-hidden="true" />
             </button>
             <button
-              onClick={(e) => { e.stopPropagation(); goToNext(); }}
-              className={cn(
-                'absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 text-gray-900 shadow-lg',
-                'hover:bg-white transition-colors',
-                'focus:outline-none focus:ring-2 focus:ring-primary-800',
-                isFullscreen && 'right-6'
-              )}
+              onClick={goToNext}
+              className="absolute right-4 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-white/90 text-gray-900 shadow-lg hover:bg-white transition-colors focus:outline-none focus:ring-2 focus:ring-white"
               aria-label="Next image"
             >
               <ChevronRight className="w-6 h-6" aria-hidden="true" />
             </button>
-
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5" aria-label="Image indicators">
-              {images.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setCurrentIndex(i)}
-                  className={cn(
-                    'w-2 h-2 rounded-full transition-all',
-                    i === currentIndex ? 'bg-white w-6' : 'bg-white/50 hover:bg-white/75'
-                  )}
-                  aria-label={`Go to image ${i + 1}`}
-                  aria-current={i === currentIndex ? 'true' : 'false'}
-                />
-              ))}
-            </div>
           </>
-        )}
-
-        {(onClose || isFullscreen) && (
-          <button
-            onClick={(e) => { e.stopPropagation(); isFullscreen ? setIsFullscreen(false) : onClose?.(); }}
-            className={cn(
-              'absolute top-3 right-3 p-2 rounded-full bg-white/90 text-gray-900 shadow-lg',
-              'hover:bg-white transition-colors',
-              'focus:outline-none focus:ring-2 focus:ring-primary-800',
-              isFullscreen && 'top-6 right-6'
-            )}
-            aria-label={isFullscreen ? 'Exit fullscreen' : 'Close gallery'}
-          >
-            {isFullscreen ? <X className="w-6 h-6" /> : <Maximize className="w-6 h-6" />}
-          </button>
         )}
       </div>
 
-      {isFullscreen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/50"
-          onClick={() => setIsFullscreen(false)}
-          aria-hidden="true"
-        />
-      )}
-
-      {images.length > 1 && !isFullscreen && (
-        <div className="mt-3 flex gap-2 overflow-x-auto pb-2 snap-x" role="tablist" aria-label="Thumbnails">
+      {total > 1 && (
+        <div className="flex gap-2 overflow-x-auto px-4 py-3" role="tablist" aria-label="Thumbnails">
           {images.map((img, i) => (
             <button
               key={i}
-              onClick={() => setCurrentIndex(i)}
+              onClick={() => {
+                setZoom(1);
+                setCurrentIndex(i);
+              }}
               className={cn(
-                'relative flex-shrink-0 w-20 h-16 rounded-xl overflow-hidden border-2 transition-all',
-                'focus:outline-none focus:ring-2 focus:ring-primary-800 focus:ring-offset-2',
-                i === currentIndex ? 'border-primary-800 ring-2 ring-primary-800' : 'border-transparent'
+                'relative flex-shrink-0 w-16 h-12 rounded-lg overflow-hidden border-2 transition-all focus:outline-none',
+                i === currentIndex ? 'border-white' : 'border-transparent opacity-60 hover:opacity-100'
               )}
               role="tab"
               aria-selected={i === currentIndex}
               aria-label={`View image ${i + 1}`}
             >
               <img src={img} alt="" className="w-full h-full object-cover" loading="lazy" />
-              {i === images.length - 1 && images.length > 4 && (
-                <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-semibold">
-                  +{images.length - 4}
-                </div>
-              )}
             </button>
           ))}
         </div>

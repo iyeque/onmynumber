@@ -9,12 +9,13 @@ import { Card, CardContent } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { ImageGallery } from '@/components/ui/ImageGallery';
 import { cn } from '@/lib/cn';
-import { formatRent, formatDate } from '@/lib/utils';
+import { formatRent, formatDate, safeDecodeURIComponent } from '@/lib/utils';
 
 export default function UnitDetailPage() {
   const params = useParams();
-  const buildingNumber = params.building_number as string;
-  const unitNumber = params.unit_number as string;
+  // Next.js returns dynamic segments percent-encoded (e.g. "TOWER%203").
+  const buildingNumber = safeDecodeURIComponent(params.building_number as string);
+  const unitNumber = safeDecodeURIComponent(params.unit_number as string);
   const router = useRouter();
   const [unit, setUnit] = useState<any>(null);
   const [building, setBuilding] = useState<any>(null);
@@ -102,8 +103,40 @@ export default function UnitDetailPage() {
 
       <div className="mx-auto max-w-5xl px-4 pb-28">
         {galleryImages.length > 0 && (
-          <div className="mb-6" onClick={() => { setGalleryIndex(0); setGalleryOpen(true); }}>
-            <ImageGallery images={galleryImages} initialIndex={0} />
+          <div className="mb-6">
+            <button
+              type="button"
+              onClick={() => { setGalleryIndex(0); setGalleryOpen(true); }}
+              className="relative block w-full overflow-hidden rounded-2xl bg-gray-100 group focus:outline-none focus:ring-2 focus:ring-primary-800 focus:ring-offset-2"
+              aria-label="Open photo gallery"
+            >
+              <img
+                src={galleryImages[0]}
+                alt={`Unit ${unit.unit_number} photo`}
+                className="w-full aspect-[4/3] sm:aspect-[16/9] object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+              {galleryImages.length > 1 && (
+                <span className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-black/60 text-white text-caption font-medium">
+                  {galleryImages.length} photos
+                </span>
+              )}
+            </button>
+
+            {galleryImages.length > 1 && (
+              <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
+                {galleryImages.map((img, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => { setGalleryIndex(i); setGalleryOpen(true); }}
+                    className="flex-shrink-0 w-20 h-16 rounded-xl overflow-hidden border-2 border-transparent hover:border-primary-300 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-800"
+                    aria-label={`Open photo ${i + 1}`}
+                  >
+                    <img src={img} alt="" className="w-full h-full object-cover" loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -321,13 +354,11 @@ export default function UnitDetailPage() {
       </div>
 
       {galleryOpen && (
-        <div className="fixed inset-0 z-50 bg-black" onClick={() => setGalleryOpen(false)} role="dialog" aria-modal="true" aria-label="Unit photo gallery">
-          <ImageGallery
-            images={galleryImages}
-            initialIndex={galleryIndex}
-            onClose={() => setGalleryOpen(false)}
-          />
-        </div>
+        <ImageGallery
+          images={galleryImages}
+          initialIndex={galleryIndex}
+          onClose={() => setGalleryOpen(false)}
+        />
       )}
     </div>
   );

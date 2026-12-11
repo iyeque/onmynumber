@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/Badge';
 import { ImageGallery } from '@/components/ui/ImageGallery';
 import { UnitCard } from '@/components/buildings/UnitCard';
 import { cn } from '@/lib/cn';
-import { timeAgo } from '@/lib/utils';
+import { safeDecodeURIComponent, timeAgo } from '@/lib/utils';
 
 const AMENITY_ICONS: Record<string, any> = {
   Pool: Waves,
@@ -26,7 +26,8 @@ const AMENITY_ICONS: Record<string, any> = {
 export default function BuildingPage() {
   const params = useParams();
   const router = useRouter();
-  const buildingNumber = params.building_number as string;
+  // Next.js returns the dynamic segment percent-encoded (e.g. "TOWER%203").
+  const buildingNumber = safeDecodeURIComponent(params.building_number as string);
   const [building, setBuilding] = useState<any>(null);
   const [units, setUnits] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -319,13 +320,11 @@ export default function BuildingPage() {
       </div>
 
       {galleryOpen && (
-        <div className="fixed inset-0 z-50 bg-black" onClick={() => setGalleryOpen(false)} role="dialog" aria-modal="true" aria-label="Building photo gallery">
-          <ImageGallery
-            images={allImages}
-            initialIndex={galleryIndex}
-            onClose={() => setGalleryOpen(false)}
-          />
-        </div>
+        <ImageGallery
+          images={allImages}
+          initialIndex={galleryIndex}
+          onClose={() => setGalleryOpen(false)}
+        />
       )}
 
       {showQR && building.qr_code_url && (
