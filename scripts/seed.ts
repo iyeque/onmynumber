@@ -214,7 +214,13 @@ async function seed() {
 
     // Upsert building
     const phoneNormalized = normalizePhone(buildingFields.phone_number);
-    const qrUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/b/${buildingFields.building_number}`;
+    // Production domain for QR codes (local URLs would be useless on the live site).
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL && process.env.NEXT_PUBLIC_APP_URL !== 'http://localhost:3000'
+      ? process.env.NEXT_PUBLIC_APP_URL
+      : 'https://onmynumber.com';
+
+    const qrUrl = `${appUrl}/b/${buildingFields.building_number}`;
+    console.log(`   🔗 QR: ${qrUrl}`);
 
     const { data: building, error: buildingError } = await supabase
       .from('buildings')
