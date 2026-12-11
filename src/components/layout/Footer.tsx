@@ -20,17 +20,17 @@ export function Footer() {
             <h3 className="text-body font-semibold text-gray-900">For Tenants</h3>
             <ul className="mt-4 space-y-2" role="list">
               <li>
-                <Link href="#" className="text-body-sm text-gray-600 hover:text-primary-800 transition-colors">
+                <Link href="/how-it-works" className="text-body-sm text-gray-600 hover:text-primary-800 transition-colors">
                   How it works
                 </Link>
               </li>
               <li>
-                <Link href="#" className="text-body-sm text-gray-600 hover:text-primary-800 transition-colors">
+                <Link href="/faq" className="text-body-sm text-gray-600 hover:text-primary-800 transition-colors">
                   FAQ
                 </Link>
               </li>
               <li>
-                <Link href="#" className="text-body-sm text-gray-600 hover:text-primary-800 transition-colors">
+                <Link href="/privacy" className="text-body-sm text-gray-600 hover:text-primary-800 transition-colors">
                   Privacy
                 </Link>
               </li>
@@ -42,8 +42,8 @@ export function Footer() {
             <ul className="mt-4 space-y-2" role="list">
               <li>
                 <Link href="/claim" className="text-body-sm text-gray-600 hover:text-primary-800 transition-colors">
-                                Claim Your Building
-                              </Link>
+                  Claim Your Building
+                </Link>
               </li>
               <li>
                 <Link href="/admin" className="text-body-sm text-gray-600 hover:text-primary-800 transition-colors">
@@ -51,7 +51,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="#" className="text-body-sm text-gray-600 hover:text-primary-800 transition-colors">
+                <Link href="/pricing" className="text-body-sm text-gray-600 hover:text-primary-800 transition-colors">
                   Pricing
                 </Link>
               </li>
@@ -67,7 +67,7 @@ export function Footer() {
             <Link href="#" className="text-body-sm text-gray-500 hover:text-primary-800 transition-colors">
               Terms
             </Link>
-            <Link href="#" className="text-body-sm text-gray-500 hover:text-primary-800 transition-colors">
+            <Link href="/privacy" className="text-body-sm text-gray-500 hover:text-primary-800 transition-colors">
               Privacy
             </Link>
             <Link href="#" className="text-body-sm text-gray-500 hover:text-primary-800 transition-colors">

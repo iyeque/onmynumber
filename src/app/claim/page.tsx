@@ -77,7 +77,7 @@ export default function ClaimPage() {
             <Building2 className="w-12 h-12 text-primary-800 mx-auto mb-3" aria-hidden="true" />
             <h1 className="text-h2 font-bold text-gray-900">Claim Your Building</h1>
             <p className="text-body text-gray-600 mt-1">
-              Tell us about your building. We&apos;ll verify and add it manually.
+              Don&apos;t see your building in search? It probably isn&apos;t on OnMyNumber yet. Claim it here and we&apos;ll verify and add it manually.
             </p>
           </div>
 
@@ -125,7 +125,7 @@ export default function ClaimPage() {
           </form>
 
           <p className="mt-6 text-body-sm text-gray-500 text-center">
-            This is a manual verification form for MVP. We do not display a building until it&apos;s verified.
+            This is a manual verification form for MVP. If a building doesn&apos;t appear in search, it probably hasn&apos;t been added yet. We don&apos;t display a building until it&apos;s verified.
           </p>
         </Card>
       </div>

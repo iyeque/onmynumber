@@ -136,10 +136,14 @@ export default function InquiryPage() {
         setError('Please enter your name');
         return false;
       }
+      return true;
+    }
+    if (step === 1) {
       if (!formData.phone.trim()) {
         setError('Please enter your phone number');
         return false;
       }
+      return true;
     }
     return true;
   };

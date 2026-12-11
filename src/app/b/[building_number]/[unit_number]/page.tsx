@@ -47,7 +47,10 @@ export default function UnitDetailPage() {
   };
 
   const handleWhatsApp = () => {
-    router.push(`/inquiry?building=${buildingNumber}&unit=${unitNumber}`);
+    const phone = (building?.phone_number || '').replace(/\D/g, '');
+    if (!phone) return;
+    const message = `Hi, I'm interested in Unit ${unit.unit_number} at Building ${buildingNumber}. Is it still available?`;
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   };
 
   if (loading) {
@@ -118,52 +121,52 @@ export default function UnitDetailPage() {
                   </Badge>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6 p-4 rounded-2xl bg-gray-50">
-                  <div className="text-center">
-                    <p className="text-h2 font-bold text-primary-800">{formatRent(unit.rent_yearly).yearly}</p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6 p-4 rounded-2xl bg-gray-50">
+                  <div className="text-center min-w-0">
+                    <p className="text-2xl sm:text-h2 font-bold text-primary-800 break-words">{formatRent(unit.rent_yearly).yearly}</p>
                     <p className="text-body-sm text-gray-500">/ year</p>
                   </div>
-                  <div className="text-center">
-                    <p className="text-h3 font-bold text-gray-900">{formatRent(unit.rent_yearly).monthly}</p>
+                  <div className="text-center min-w-0">
+                    <p className="text-xl sm:text-h3 font-bold text-gray-900 break-words">{formatRent(unit.rent_yearly).monthly}</p>
                     <p className="text-body-sm text-gray-500">/ month</p>
                   </div>
-                  <div className="text-center">
-                    <p className="text-h3 font-bold text-gray-900">{unit.size_sqft}</p>
+                  <div className="text-center min-w-0">
+                    <p className="text-xl sm:text-h3 font-bold text-gray-900 break-words">{unit.size_sqft}</p>
                     <p className="text-body-sm text-gray-500">sqft</p>
                   </div>
-                  <div className="text-center">
-                    <p className="text-h3 font-bold text-gray-900">{unit.floor}</p>
+                  <div className="text-center min-w-0">
+                    <p className="text-xl sm:text-h3 font-bold text-gray-900 break-words">{unit.floor}</p>
                     <p className="text-body-sm text-gray-500">Floor</p>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
-                  <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200 min-w-0">
                     <Bed className="w-6 h-6 text-primary-800 flex-shrink-0" aria-hidden="true" />
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-caption text-gray-500">Type</p>
-                      <p className="font-medium text-gray-900">{unit.type}</p>
+                      <p className="font-medium text-gray-900 break-words">{unit.type}</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200">
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200 min-w-0">
                     <Square className="w-6 h-6 text-primary-800 flex-shrink-0" aria-hidden="true" />
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-caption text-gray-500">Furnishing</p>
-                      <p className="font-medium text-gray-900">{unit.furnishing}</p>
+                      <p className="font-medium text-gray-900 break-words">{unit.furnishing}</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200">
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200 min-w-0">
                     <CreditCard className="w-6 h-6 text-primary-800 flex-shrink-0" aria-hidden="true" />
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-caption text-gray-500">Cheques</p>
-                      <p className="font-medium text-gray-900">{unit.cheques}</p>
+                      <p className="font-medium text-gray-900 break-words">{unit.cheques}</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200">
+                  <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200 min-w-0">
                     <Calendar className="w-6 h-6 text-primary-800 flex-shrink-0" aria-hidden="true" />
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-caption text-gray-500">Available From</p>
-                      <p className="font-medium text-gray-900">{formatDate(unit.available_from)}</p>
+                      <p className="font-medium text-gray-900 break-words">{formatDate(unit.available_from)}</p>
                     </div>
                   </div>
                 </div>

@@ -20,7 +20,13 @@ export function Header() {
 
             <div className="hidden md:flex md:items-center md:gap-6">
               <Link
-                href="/admin"
+                href="/how-it-works"
+                className="text-body-sm font-medium text-gray-600 hover:text-primary-800 transition-colors"
+              >
+                For Tenants
+              </Link>
+              <Link
+                href="/claim"
                 className="text-body-sm font-medium text-gray-600 hover:text-primary-800 transition-colors"
               >
                 For Property Managers
@@ -44,7 +50,14 @@ export function Header() {
         {mobileMenuOpen && (
           <div id="mobile-menu" className="md:hidden py-4 border-t border-gray-100 animate-slide-down">
             <Link
-              href="/admin"
+              href="/how-it-works"
+              className="block px-4 py-3 text-body font-medium text-gray-600 hover:bg-primary-50 hover:text-primary-800 rounded-xl transition-colors"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              For Tenants
+            </Link>
+            <Link
+              href="/claim"
               className="block px-4 py-3 text-body font-medium text-gray-600 hover:bg-primary-50 hover:text-primary-800 rounded-xl transition-colors"
               onClick={() => setMobileMenuOpen(false)}
             >

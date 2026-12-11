@@ -55,9 +55,11 @@ export default function BuildingPage() {
   const occupiedUnits = units.filter((u) => u.status !== 'Available');
 
   const handleWhatsApp = (unit?: any) => {
-    const params = new URLSearchParams({ building: building.building_number });
-    if (unit) params.set('unit', unit.unit_number);
-    router.push(`/inquiry?${params.toString()}`);
+    const phone = (building?.phone_number || '').replace(/\D/g, '');
+    if (!phone) return;
+    const unitText = unit ? ` Unit ${unit.unit_number}` : '';
+    const message = `Hi, I'm interested in Building ${building.building_number}${unitText}. Is anything available?`;
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   };
 
   const handleCall = () => {
@@ -196,17 +198,17 @@ export default function BuildingPage() {
                 <Link
                   key={unit.id}
                   href={`/b/${building.building_number}/${unit.unit_number}`}
-                  className="group flex items-center gap-4 p-4 rounded-2xl bg-white border border-gray-200 hover:border-primary-300 hover:shadow-md transition-all"
+                  className="group flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-white border border-gray-200 hover:border-primary-300 hover:shadow-md transition-all"
                   role="listitem"
                 >
-                  <div className="w-24 h-24 rounded-xl bg-gray-100 overflow-hidden flex-shrink-0">
+                  <div className="w-full sm:w-24 h-40 sm:h-24 rounded-xl bg-gray-100 overflow-hidden flex-shrink-0">
                     {unit.photos?.[0] ? (
                       <img src={unit.photos[0]} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
                     ) : (
                       <Building2 className="w-10 h-10 text-gray-400 mx-auto my-4" aria-hidden="true" />
                     )}
                   </div>
-                  <div className="flex-1 min-w-0 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className="flex-1 min-w-0 w-full grid grid-cols-2 gap-2 sm:grid-cols-4">
                     <div>
                       <p className="text-caption text-gray-500">Unit</p>
                       <p className="font-semibold text-gray-900">{unit.unit_number}</p>
@@ -233,7 +235,7 @@ export default function BuildingPage() {
                       <p className="font-medium text-gray-900">Floor {unit.floor} · {unit.furnishing}</p>
                     </div>
                   </div>
-                  <Button variant="outline" size="sm" className="flex-shrink-0">
+                  <Button variant="outline" size="sm" className="sm:flex-shrink-0 self-start sm:self-auto">
                     View Details
                     <ChevronRight className="w-4 h-4 ml-1" aria-hidden="true" />
                   </Button>
