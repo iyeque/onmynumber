@@ -63,9 +63,6 @@ export function UnitCard({ unit, buildingNumber }: UnitCardProps) {
                 >
                   <ChevronRight className="w-4 h-4" aria-hidden="true" />
                 </button>
-                <span className="absolute bottom-1 right-1 bg-black/60 text-white text-xs px-1.5 py-0.5 rounded">
-                  {index + 1}/{count}
-                </span>
               </>
             )}
           </>
@@ -85,8 +82,7 @@ export function UnitCard({ unit, buildingNumber }: UnitCardProps) {
         </div>
         <div>
           <p className="text-caption text-gray-500">Rent</p>
-          <p className="text-xs font-semibold text-primary-800 break-words">{formatRent(unit.rent_yearly).yearly}</p>
-          <p className="text-[11px] text-gray-500">{formatRent(unit.rent_yearly).monthly}/mo</p>
+          <p className="text-xs font-semibold text-primary-800 whitespace-nowrap">{formatRent(unit.rent_yearly).yearly} / yr</p>
         </div>
         <div>
           <p className="text-caption text-gray-500">Available</p>
@@ -98,7 +94,7 @@ export function UnitCard({ unit, buildingNumber }: UnitCardProps) {
         </div>
         <div className="sm:col-span-2">
           <p className="text-caption text-gray-500">Floor / Furnishing</p>
-          <p className="text-xs font-medium text-gray-900 whitespace-nowrap truncate">Floor {unit.floor} · {unit.furnishing}</p>
+          <p className="text-xs font-medium text-gray-900">{unit.furnishing} · Fl {unit.floor}</p>
         </div>
       </div>
 

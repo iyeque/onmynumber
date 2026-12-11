@@ -123,19 +123,17 @@ export default function UnitDetailPage() {
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mb-6 p-4 rounded-2xl bg-gray-50">
                   <div className="text-center min-w-0">
-                    <p className="text-lg sm:text-xl font-bold text-primary-800 break-words">{formatRent(unit.rent_yearly).yearly}</p>
-                    <p className="text-body-sm text-gray-500">/ year</p>
+                    <p className="text-lg sm:text-xl font-bold text-primary-800 whitespace-nowrap">{formatRent(unit.rent_yearly).yearly} / yr</p>
                   </div>
                   <div className="text-center min-w-0">
-                    <p className="text-base sm:text-lg font-bold text-gray-900 break-words">{formatRent(unit.rent_yearly).monthly}</p>
-                    <p className="text-body-sm text-gray-500">/ month</p>
+                    <p className="text-base sm:text-lg font-bold text-gray-900">{formatRent(unit.rent_yearly).monthly} / mo</p>
                   </div>
                   <div className="text-center min-w-0">
-                    <p className="text-lg sm:text-xl font-bold text-gray-900 break-words">{unit.size_sqft}</p>
+                    <p className="text-lg sm:text-xl font-bold text-gray-900">{unit.size_sqft}</p>
                     <p className="text-body-sm text-gray-500">sqft</p>
                   </div>
                   <div className="text-center min-w-0">
-                    <p className="text-lg sm:text-xl font-bold text-gray-900 break-words">{unit.floor}</p>
+                    <p className="text-lg sm:text-xl font-bold text-gray-900">{unit.floor}</p>
                     <p className="text-body-sm text-gray-500">Floor</p>
                   </div>
                 </div>
@@ -152,7 +150,7 @@ export default function UnitDetailPage() {
                     <Square className="w-6 h-6 text-primary-800 flex-shrink-0" aria-hidden="true" />
                     <div className="min-w-0">
                       <p className="text-caption text-gray-500">Furnishing</p>
-                      <p className="text-sm font-medium text-gray-900 whitespace-nowrap truncate">{unit.furnishing}</p>
+                      <p className="text-sm font-medium text-gray-900">{unit.furnishing}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3 p-3 rounded-xl bg-white border border-gray-200 min-w-0">

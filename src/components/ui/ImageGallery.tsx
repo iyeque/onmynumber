@@ -26,9 +26,12 @@ export function ImageGallery({ images, initialIndex = 0, onClose }: ImageGallery
     (e: React.KeyboardEvent) => {
       if (e.key === 'ArrowLeft') goToPrevious();
       if (e.key === 'ArrowRight') goToNext();
-      if (e.key === 'Escape' && onClose) onClose();
+      if (e.key === 'Escape') {
+        if (isFullscreen) setIsFullscreen(false);
+        else if (onClose) onClose();
+      }
     },
-    [goToPrevious, goToNext, onClose]
+    [goToPrevious, goToNext, isFullscreen, onClose]
   );
 
   if (images.length === 0) return null;
@@ -44,9 +47,10 @@ export function ImageGallery({ images, initialIndex = 0, onClose }: ImageGallery
     >
       <div
         className={cn(
-          'relative overflow-hidden rounded-2xl bg-gray-100',
-          isFullscreen ? 'h-screen w-screen rounded-none' : 'aspect-[4/3] max-h-[60vh]'
+          'relative overflow-hidden rounded-2xl bg-gray-100 cursor-zoom-in',
+          isFullscreen ? 'h-screen w-screen rounded-none cursor-default' : 'aspect-[4/3] max-h-[60vh]'
         )}
+        onClick={() => !isFullscreen && setIsFullscreen(true)}
       >
         <img
           src={images[currentIndex]}
@@ -58,7 +62,7 @@ export function ImageGallery({ images, initialIndex = 0, onClose }: ImageGallery
         {images.length > 1 && (
           <>
             <button
-              onClick={goToPrevious}
+              onClick={(e) => { e.stopPropagation(); goToPrevious(); }}
               className={cn(
                 'absolute left-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 text-gray-900 shadow-lg',
                 'hover:bg-white transition-colors',
@@ -70,7 +74,7 @@ export function ImageGallery({ images, initialIndex = 0, onClose }: ImageGallery
               <ChevronLeft className="w-6 h-6" aria-hidden="true" />
             </button>
             <button
-              onClick={goToNext}
+              onClick={(e) => { e.stopPropagation(); goToNext(); }}
               className={cn(
                 'absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/90 text-gray-900 shadow-lg',
                 'hover:bg-white transition-colors',
@@ -101,16 +105,16 @@ export function ImageGallery({ images, initialIndex = 0, onClose }: ImageGallery
 
         {(onClose || isFullscreen) && (
           <button
-            onClick={onClose || (() => setIsFullscreen(false))}
+            onClick={(e) => { e.stopPropagation(); onClose || setIsFullscreen(false); }}
             className={cn(
               'absolute top-3 right-3 p-2 rounded-full bg-white/90 text-gray-900 shadow-lg',
               'hover:bg-white transition-colors',
               'focus:outline-none focus:ring-2 focus:ring-primary-800',
               isFullscreen && 'top-6 right-6'
             )}
-            aria-label={onClose ? 'Close gallery' : 'Exit fullscreen'}
+            aria-label={isFullscreen ? 'Exit fullscreen' : 'Close gallery'}
           >
-            {onClose ? <X className="w-6 h-6" /> : <Maximize className="w-6 h-6" />}
+            {isFullscreen ? <X className="w-6 h-6" /> : <Maximize className="w-6 h-6" />}
           </button>
         )}
       </div>
