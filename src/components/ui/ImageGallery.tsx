@@ -105,7 +105,7 @@ export function ImageGallery({ images, initialIndex = 0, onClose }: ImageGallery
 
         {(onClose || isFullscreen) && (
           <button
-            onClick={(e) => { e.stopPropagation(); onClose || setIsFullscreen(false); }}
+            onClick={(e) => { e.stopPropagation(); isFullscreen ? setIsFullscreen(false) : onClose?.(); }}
             className={cn(
               'absolute top-3 right-3 p-2 rounded-full bg-white/90 text-gray-900 shadow-lg',
               'hover:bg-white transition-colors',
@@ -118,6 +118,14 @@ export function ImageGallery({ images, initialIndex = 0, onClose }: ImageGallery
           </button>
         )}
       </div>
+
+      {isFullscreen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50"
+          onClick={() => setIsFullscreen(false)}
+          aria-hidden="true"
+        />
+      )}
 
       {images.length > 1 && !isFullscreen && (
         <div className="mt-3 flex gap-2 overflow-x-auto pb-2 snap-x" role="tablist" aria-label="Thumbnails">
