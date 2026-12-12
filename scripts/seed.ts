@@ -348,9 +348,9 @@ async function seed() {
 
   console.log('\n🎉 Seed complete!');
   console.log('\nDemo buildings:');
-  console.log('  B12 - Max (+971 58 919 5089) - Khalifa City A - 3 units available');
-  console.log('  C-14 - Wilma (+971 52 625 2152) - Al Reem Island - 2 available, 1 occupied');
-  console.log('  TOWER 3 - Rajah (+971 55 777 5798) - Al Raha Gardens - 3 available, 1 occupied');
+  console.log('  B12 - Max (+971 52 919 5089) - Dubai Marina - 3 units available');
+  console.log('  C-14 - Wilma (+971 52 625 2152) - Business Bay - 2 available, 1 occupied');
+  console.log('  TOWER 3 - Rajah (+971 55 777 5798) - Jumeirah Village Circle - 3 available, 1 occupied');
 }
 
 seed().catch(console.error);
