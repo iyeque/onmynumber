@@ -147,7 +147,7 @@ export default function UnitDetailPage() {
                 <div className="flex items-start justify-between gap-4 mb-6">
                   <div>
                     <h2 className="text-h3 font-bold text-gray-900">Unit {unit.unit_number} — {unit.type}</h2>
-                    <p className="mt-1 text-body text-gray-600">Building {buildingNumber} · {building?.building_name}</p>
+                    <p className="mt-1 text-body text-gray-600">Tower: {unit.tower_name || building?.building_name} · Building {building?.building_number || buildingNumber}</p>
                   </div>
                   <Badge variant={unit.status === 'Available' ? 'success' : unit.status === 'Reserved' ? 'warning' : 'danger'} size="lg">
                     {unit.status}

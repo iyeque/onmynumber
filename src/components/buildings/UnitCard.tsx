@@ -17,11 +17,13 @@ interface UnitCardProps {
     floor: number;
     furnishing: string;
     photos?: string[] | null;
+    tower_name?: string | null;
   };
   buildingNumber: string;
+  towerName?: string;
 }
 
-export function UnitCard({ unit, buildingNumber }: UnitCardProps) {
+export function UnitCard({ unit, buildingNumber, towerName }: UnitCardProps) {
   const photos = (unit.photos ?? []).filter(Boolean);
   const count = photos.length;
   const [index, setIndex] = useState(0);
@@ -71,7 +73,16 @@ export function UnitCard({ unit, buildingNumber }: UnitCardProps) {
         )}
       </div>
 
-      <div className="flex-1 min-w-0 w-full grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="flex-1 min-w-0 w-full">
+        {towerName || unit.tower_name ? (
+          <div className="mb-2 flex items-center gap-1.5">
+            <Building2 className="w-3.5 h-3.5 text-primary-800" aria-hidden="true" />
+            <span className="text-caption font-medium text-primary-800 truncate">
+              Tower: {towerName || unit.tower_name}
+            </span>
+          </div>
+        ) : null}
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <div>
           <p className="text-caption text-gray-500">Unit</p>
           <p className="font-semibold text-gray-900">{unit.unit_number}</p>
@@ -95,6 +106,7 @@ export function UnitCard({ unit, buildingNumber }: UnitCardProps) {
         <div className="sm:col-span-2">
           <p className="text-caption text-gray-500">Floor / Furnishing</p>
           <p className="text-xs font-medium text-gray-900">{unit.furnishing} · Fl {unit.floor}</p>
+        </div>
         </div>
       </div>
 

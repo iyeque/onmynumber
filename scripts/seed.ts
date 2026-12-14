@@ -336,6 +336,7 @@ async function seed() {
         .upsert({
           building_id: building.id,
           ...unit,
+          tower_name: (unit as any).tower_name || buildingFields.building_name,
         }, { onConflict: 'building_id,unit_number' });
 
       if (unitError) {

@@ -65,6 +65,14 @@ export default function BuildingPage() {
   const availableUnits = units.filter((u) => u.status === 'Available');
   const occupiedUnits = units.filter((u) => u.status !== 'Available');
 
+  const towerMap = new Map<string, any[]>();
+  availableUnits.forEach((unit) => {
+    const tower = unit.tower_name || building?.building_name || 'Tower';
+    if (!towerMap.has(tower)) towerMap.set(tower, []);
+    towerMap.get(tower)!.push(unit);
+  });
+  const towers = Array.from(towerMap.entries()).sort(([a], [b]) => a.localeCompare(b));
+
   const handleWhatsApp = (unit?: any) => {
     const phone = (building?.phone_number || '').replace(/\D/g, '');
     if (!phone) return;
@@ -124,8 +132,8 @@ export default function BuildingPage() {
             <ChevronLeft className="w-6 h-6" aria-hidden="true" />
           </Link>
           <div className="flex-1">
-            <h1 className="text-h2 font-bold text-gray-900">Building {building.building_number}</h1>
-            <p className="text-body-sm text-gray-500">{building.building_name} · {building.area}, {building.city}</p>
+            <h1 className="text-h2 font-bold text-gray-900">{building.building_name}</h1>
+            <p className="text-body-sm text-gray-500">Profile for {building.phone_number} · {building.area}, {building.city}</p>
           </div>
           <Button variant="ghost" size="sm" onClick={handleShare} aria-label="Share building">
             <Share2 className="w-5 h-5" aria-hidden="true" />
@@ -186,8 +194,9 @@ export default function BuildingPage() {
         <Card className="mb-6" padding="md">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
             <div>
-              <p className="text-h3 font-bold text-gray-900">{building.building_number}</p>
-              <p className="text-body text-gray-600">{building.building_name}</p>
+              <p className="text-caption font-medium text-primary-800">Building profile</p>
+              <p className="text-h3 font-bold text-gray-900">{building.building_name}</p>
+              <p className="text-body-sm text-gray-500">{building.phone_number} · {building.area}, {building.city}</p>
             </div>
             {building.is_verified && (
               <Badge variant="success" size="lg" className="flex items-center gap-1.5">
@@ -230,17 +239,28 @@ export default function BuildingPage() {
         </Card>
 
         <div className="mb-6">
-          <h2 className="text-h3 font-semibold text-gray-900 mb-4 flex items-center gap-2">
-            <Building2 className="w-6 h-6 text-primary-800" aria-hidden="true" />
-            {availableUnits.length > 0 ? `${availableUnits.length} Unit${availableUnits.length !== 1 ? 's' : ''} Available Now` : 'Fully Occupied — Join Waitlist'}
-          </h2>
+          <div className="flex items-center justify-between gap-3 mb-4">
+            <h2 className="text-h3 font-semibold text-gray-900 flex items-center gap-2">
+              <Building2 className="w-6 h-6 text-primary-800" aria-hidden="true" />
+              {availableUnits.length > 0 ? `${availableUnits.length} Unit${availableUnits.length !== 1 ? 's' : ''} Available Now` : 'Fully Occupied — Join Waitlist'}
+            </h2>
+            {towers.length > 1 && <Badge variant="info">{towers.length} towers</Badge>}
+          </div>
 
           {availableUnits.length > 0 ? (
-            <div className="space-y-3" role="list" aria-label="Available units">
-              {availableUnits.map((unit) => (
-                <UnitCard key={unit.id} unit={unit} buildingNumber={building.phone_number_normalized || building.building_number} />
-              ))}
-            </div>
+            towers.map(([tower, towerUnits]) => (
+              <section key={tower} className="mb-6 last:mb-0">
+                <h3 className="text-h4 font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                  {tower}
+                  <span className="text-body-sm text-gray-500 font-normal">· {towerUnits.length} unit{towerUnits.length !== 1 ? 's' : ''}</span>
+                </h3>
+                <div className="space-y-3" role="list" aria-label={`Available units in ${tower}`}>
+                  {towerUnits.map((unit) => (
+                    <UnitCard key={unit.id} unit={unit} buildingNumber={building.phone_number_normalized || building.building_number} towerName={tower} />
+                  ))}
+                </div>
+              </section>
+            ))
           ) : (
             <Card variant="outlined" padding="lg" className="text-center">
               <Building2 className="w-16 h-16 text-gray-300 mx-auto mb-4" aria-hidden="true" />

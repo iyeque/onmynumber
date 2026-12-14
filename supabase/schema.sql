@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS units (
   furnishing TEXT NOT NULL CHECK (furnishing IN ('Unfurnished', 'Furnished')),
   size_sqft INTEGER NOT NULL,
   floor INTEGER NOT NULL,
+  tower_name TEXT,
   photos TEXT[] DEFAULT '{}',
   floor_plan_url TEXT,
   status TEXT NOT NULL DEFAULT 'Available' CHECK (status IN ('Available', 'Reserved', 'Occupied')),
@@ -46,6 +47,8 @@ CREATE TABLE IF NOT EXISTS units (
   updated_at TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE(building_id, unit_number)
 );
+
+ALTER TABLE units ADD COLUMN IF NOT EXISTS tower_name TEXT;
 
 -- Leads table
 CREATE TABLE IF NOT EXISTS leads (
