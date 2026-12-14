@@ -110,7 +110,7 @@ export default function SearchResultsPage() {
             {results.map(({ building, available_count }) => (
               <Link
                 key={building.id}
-                href={`/b/${building.building_number}`}
+                href={`/b/${building.phone_number_normalized || building.building_number}`}
                 className="group flex items-center gap-4 p-4 rounded-2xl bg-white border border-gray-200 hover:border-primary-300 hover:shadow-lg transition-all"
                 role="listitem"
               >

@@ -298,7 +298,7 @@ async function seed() {
       ? process.env.NEXT_PUBLIC_APP_URL
       : 'https://onmynumber.com';
 
-    const qrUrl = `${appUrl}/b/${buildingFields.building_number}`;
+    const qrUrl = `${appUrl}/b/${phoneNormalized}`;
     console.log(`   🔗 QR: ${qrUrl}`);
 
     const { data: building, error: buildingError } = await supabase

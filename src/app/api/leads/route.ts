@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { buildingNumberVariants, normalizePhone } from '@/lib/utils';
 import { NextRequest, NextResponse } from 'next/server';
 
 export async function POST(request: NextRequest) {
@@ -12,8 +13,16 @@ export async function POST(request: NextRequest) {
       const { data: building } = await supabase
         .from('buildings')
         .select('id')
-        .eq('building_number', body.building?.toUpperCase().replace(/\s+/g, ''))
-        .single();
+        .in('building_number', buildingNumberVariants(body.building?.toUpperCase().replace(/\s+/g, '') || ''))
+        .maybeSingle();
+      buildingId = building?.id;
+    }
+    if (!buildingId) {
+      const { data: building } = await supabase
+        .from('buildings')
+        .select('id')
+        .eq('phone_number_normalized', normalizePhone(body.building))
+        .maybeSingle();
       buildingId = building?.id;
     }
     if (!buildingId) {

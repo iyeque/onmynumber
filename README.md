@@ -8,8 +8,8 @@ No brokers, no duplicate listings. One building = one number = one verified page
 
 - **4 public pages + hidden admin**
   1. `/` — Home / search (building number, Makani, phone, or location within 150m)
-  2. `/b/[building_number]` — Building page with available units only
-  3. `/b/[building_number]/[unit_number]` — Unit detail
+  2. `/b/[phone_number]` — Building page with available units only
+  3. `/b/[phone_number]/[unit_number]` — Unit detail
   4. `/inquiry?building=...&unit=...` — Progressive inquiry form that opens WhatsApp with a pre-filled, qualified message
   - `/admin` — PM admin: add/edit buildings, add/edit units, toggle availability, view leads, update timestamp
 - **No login for tenants.** Login only for PM/Owner admin via email OTP.
@@ -84,7 +84,7 @@ Input is normalized (strip spaces/dashes/`+971`/`971`/leading `0`). Match order:
 3. `phone_number` normalized
 4. `building_name` fuzzy (`ILIKE`)
 
-- 1 match → redirect to `/b/[building_number]`
+- 1 match → redirect to `/b/[phone_number]`
 - Multiple → `/search?q=...` list
 - 0 → empty state with "Notify Me When Added" and "Suggest This Building"
 
@@ -98,7 +98,7 @@ Input is normalized (strip spaces/dashes/`+971`/`971`/leading `0`). Match order:
 
 ## QR codes
 
-The seed generates a QR per building encoding `https://onmynumber.com/b/[building_number]`. Regenerate with `npm run qr:generate`. The building page shows the QR and a copy-link button.
+The seed generates a QR per building encoding `https://onmynumber.com/b/[phone_number]`. Regenerate with `npm run qr:generate`. The building page shows the QR and a copy-link button.
 
 ## Legal note
 

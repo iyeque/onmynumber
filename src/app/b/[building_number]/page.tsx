@@ -10,7 +10,7 @@ import { Badge } from '@/components/ui/Badge';
 import { ImageGallery } from '@/components/ui/ImageGallery';
 import { UnitCard } from '@/components/buildings/UnitCard';
 import { cn } from '@/lib/cn';
-import { safeDecodeURIComponent, timeAgo } from '@/lib/utils';
+import { safeDecodeURIComponent, normalizePhone, timeAgo } from '@/lib/utils';
 
 const AMENITY_ICONS: Record<string, any> = {
   Pool: Waves,
@@ -52,6 +52,15 @@ export default function BuildingPage() {
     };
     fetchBuilding();
   }, [buildingNumber]);
+
+  useEffect(() => {
+    if (!building) return;
+    const slug = building.phone_number_normalized || building.building_number;
+    const paramPhone = normalizePhone(buildingNumber);
+    if (/^\d+$/.test(slug) && paramPhone && paramPhone !== slug) {
+      router.replace(`/b/${slug}`);
+    }
+  }, [building, buildingNumber, router]);
 
   const availableUnits = units.filter((u) => u.status === 'Available');
   const occupiedUnits = units.filter((u) => u.status !== 'Available');
@@ -229,7 +238,7 @@ export default function BuildingPage() {
           {availableUnits.length > 0 ? (
             <div className="space-y-3" role="list" aria-label="Available units">
               {availableUnits.map((unit) => (
-                <UnitCard key={unit.id} unit={unit} buildingNumber={building.building_number} />
+                <UnitCard key={unit.id} unit={unit} buildingNumber={building.phone_number_normalized || building.building_number} />
               ))}
             </div>
           ) : (
@@ -237,7 +246,7 @@ export default function BuildingPage() {
               <Building2 className="w-16 h-16 text-gray-300 mx-auto mb-4" aria-hidden="true" />
               <h3 className="text-h3 font-semibold text-gray-900 mb-2">No Units Available</h3>
               <p className="text-body text-gray-600 mb-6">This building is currently fully occupied.</p>
-              <Button variant="primary" size="lg" onClick={() => router.push(`/inquiry?building=${building.building_number}&waitlist=true`)}>
+              <Button variant="primary" size="lg" onClick={() => router.push(`/inquiry?building=${building.phone_number_normalized || building.building_number}&waitlist=true`)}>
                 Join Waitlist
               </Button>
             </Card>
@@ -322,7 +331,7 @@ export default function BuildingPage() {
               </div>
               <div className="flex-1 text-center sm:text-left">
                 <p className="text-body-sm text-gray-600 mb-2">Scan to share or save this building</p>
-                <p className="font-mono text-body text-gray-900 break-all mb-3">onmynumber.com/b/{building.building_number}</p>
+                <p className="font-mono text-body text-gray-900 break-all mb-3">onmynumber.com/b/{building.phone_number_normalized || building.building_number}</p>
                 <div className="flex gap-2 justify-center sm:justify-start">
                   <Button variant="outline" size="sm" onClick={handleShare}>
                     <Share2 className="w-4 h-4 mr-1.5" aria-hidden="true" />
@@ -365,7 +374,7 @@ export default function BuildingPage() {
             <h3 className="text-h3 font-bold text-gray-900 mb-2">Building {building.building_number}</h3>
             <p className="text-body text-gray-600 mb-4">{building.building_name}</p>
             <img src={building.qr_code_url} alt={`QR code for Building ${building.building_number}`} className="w-64 h-64 mx-auto mb-4" />
-            <p className="font-mono text-body-sm text-gray-500 break-all">onmynumber.com/b/{building.building_number}</p>
+            <p className="font-mono text-body-sm text-gray-500 break-all">onmynumber.com/b/{building.phone_number_normalized || building.building_number}</p>
             <Button variant="outline" className="w-full mt-4" onClick={() => setShowQR(false)}>
               Close
             </Button>
