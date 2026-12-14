@@ -77,7 +77,7 @@ export default function BuildingPage() {
     const phone = (building?.phone_number || '').replace(/\D/g, '');
     if (!phone) return;
     const unitText = unit ? ` Unit ${unit.unit_number}` : '';
-    const message = `Hi, I'm interested in Building ${building.building_number}${unitText}. Is anything available?`;
+    const message = `Hi, I'm interested in ${building.building_name}${unitText}, managed by ${building.pm_company}. Is anything available?`;
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   };
 
@@ -91,7 +91,7 @@ export default function BuildingPage() {
     const url = window.location.href;
     if (navigator.share) {
       try {
-        await navigator.share({ title: `Building ${building.building_number}`, url });
+        await navigator.share({ title: `${building.pm_company} — ${building.building_name}`, url });
       } catch {}
     } else {
       navigator.clipboard.writeText(url);
@@ -132,8 +132,8 @@ export default function BuildingPage() {
             <ChevronLeft className="w-6 h-6" aria-hidden="true" />
           </Link>
           <div className="flex-1">
-            <h1 className="text-h2 font-bold text-gray-900">{building.building_name}</h1>
-            <p className="text-body-sm text-gray-500">Profile for {building.phone_number} · {building.area}, {building.city}</p>
+            <h1 className="text-h2 font-bold text-gray-900">{building.pm_company}</h1>
+            <p className="text-body-sm text-gray-500">{building.building_name} · {building.area}, {building.city}</p>
           </div>
           <Button variant="ghost" size="sm" onClick={handleShare} aria-label="Share building">
             <Share2 className="w-5 h-5" aria-hidden="true" />
@@ -194,14 +194,14 @@ export default function BuildingPage() {
         <Card className="mb-6" padding="md">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
             <div>
-              <p className="text-caption font-medium text-primary-800">Building profile</p>
+              <p className="text-caption font-medium text-primary-800">Claimed listing</p>
               <p className="text-h3 font-bold text-gray-900">{building.building_name}</p>
-              <p className="text-body-sm text-gray-500">{building.phone_number} · {building.area}, {building.city}</p>
+              <p className="text-body-sm text-gray-500">{building.pm_company} · {building.pm_name} · {building.phone_number}</p>
             </div>
             {building.is_verified && (
               <Badge variant="success" size="lg" className="flex items-center gap-1.5">
                 <CheckCircle className="w-4 h-4" aria-hidden="true" />
-                Verified Building — Managed by {building.pm_company}
+                Verified business — Managed by {building.pm_company}
               </Badge>
             )}
           </div>
@@ -242,7 +242,7 @@ export default function BuildingPage() {
           <div className="flex items-center justify-between gap-3 mb-4">
             <h2 className="text-h3 font-semibold text-gray-900 flex items-center gap-2">
               <Building2 className="w-6 h-6 text-primary-800" aria-hidden="true" />
-              {availableUnits.length > 0 ? `${availableUnits.length} Unit${availableUnits.length !== 1 ? 's' : ''} Available Now` : 'Fully Occupied — Join Waitlist'}
+              {availableUnits.length > 0 ? `${availableUnits.length} Apartment${availableUnits.length !== 1 ? 's' : ''} Available Now` : 'Fully Occupied — Join Waitlist'}
             </h2>
             {towers.length > 1 && <Badge variant="info">{towers.length} towers</Badge>}
           </div>
@@ -329,11 +329,11 @@ export default function BuildingPage() {
               </Button>
               <Button variant="primary" size="sm" onClick={handleCall}>
                 <PhoneIcon className="w-4 h-4 mr-1.5" aria-hidden="true" />
-                Call Building
+                Call Business
               </Button>
               <Button variant="primary" size="sm" onClick={handleWhatsApp}>
                 <MessageSquare className="w-4 h-4 mr-1.5" aria-hidden="true" />
-                WhatsApp Building
+                WhatsApp Business
               </Button>
             </div>
           </Card>
@@ -343,14 +343,14 @@ export default function BuildingPage() {
           <Card className="mb-6" padding="md">
             <h2 className="text-h3 font-semibold text-gray-900 mb-4 flex items-center gap-2">
               <Building2 className="w-6 h-6 text-primary-800" aria-hidden="true" />
-              Share This Building
+              Share This Listing
             </h2>
             <div className="flex flex-col sm:flex-row items-center gap-4">
               <div className="w-48 h-48 sm:w-56 sm:h-56 rounded-xl bg-white p-4 border border-gray-200 flex-shrink-0">
                 <img src={building.qr_code_url} alt={`QR code for Building ${building.building_number}`} className="w-full h-full object-contain" />
               </div>
               <div className="flex-1 text-center sm:text-left">
-                <p className="text-body-sm text-gray-600 mb-2">Scan to share or save this building</p>
+                <p className="text-body-sm text-gray-600 mb-2">Scan to share or save this listing</p>
                 <p className="font-mono text-body text-gray-900 break-all mb-3">onmynumber.com/b/{building.phone_number_normalized || building.building_number}</p>
                 <div className="flex gap-2 justify-center sm:justify-start">
                   <Button variant="outline" size="sm" onClick={handleShare}>
@@ -371,11 +371,11 @@ export default function BuildingPage() {
         <div className="mx-auto max-w-5xl flex gap-3">
           <Button variant="outline" size="lg" className="flex-1" onClick={handleCall}>
             <PhoneIcon className="w-5 h-5 mr-2" aria-hidden="true" />
-            Call Building
+            Call Business
           </Button>
           <Button variant="primary" size="lg" className="flex-1" onClick={() => handleWhatsApp()}>
             <MessageSquare className="w-5 h-5 mr-2" aria-hidden="true" />
-            WhatsApp Building
+            WhatsApp Business
           </Button>
         </div>
       </div>
@@ -391,8 +391,8 @@ export default function BuildingPage() {
       {showQR && building.qr_code_url && (
         <div className="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4" onClick={() => setShowQR(false)} role="dialog" aria-modal="true" aria-label="QR code fullscreen">
           <div className="bg-white rounded-2xl p-6 max-w-sm w-full text-center" onClick={(e) => e.stopPropagation()}>
-            <h3 className="text-h3 font-bold text-gray-900 mb-2">Building {building.building_number}</h3>
-            <p className="text-body text-gray-600 mb-4">{building.building_name}</p>
+            <h3 className="text-h3 font-bold text-gray-900 mb-2">{building.pm_company}</h3>
+            <p className="text-body text-gray-600 mb-4">{building.building_name} · {building.phone_number}</p>
             <img src={building.qr_code_url} alt={`QR code for Building ${building.building_number}`} className="w-64 h-64 mx-auto mb-4" />
             <p className="font-mono text-body-sm text-gray-500 break-all">onmynumber.com/b/{building.phone_number_normalized || building.building_number}</p>
             <Button variant="outline" className="w-full mt-4" onClick={() => setShowQR(false)}>
